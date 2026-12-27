@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Đề Cương Hóa Học 12</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success-bg: #14532d;
+      --danger-bg: #7f1d1d;
+      --warn-bg: #78350f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); padding: 6px 12px; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 500; transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); color: var(--primary); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); color: #fff; }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.success { background: var(--success); color: #fff; border-color: var(--success); }
+    .timer { font-weight: 700; font-variant-numeric: tabular-nums; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); display: none; }
+    .timer.show { display: inline-block; }
+
+    .layout {
+      max-width: 1280px; margin: 0 auto; padding: 16px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px;
+    }
+    main { min-width: 0; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .q-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      max-width: 100%; overflow-wrap: anywhere;
+    }
+    .q-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .q-title { font-weight: 600; font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+    .q-badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+    .q-img { max-width: 260px; width: 100%; height: auto; margin: 10px 0; border-radius: 8px; border: 1px solid var(--border); display: block; }
+    .options { display: grid; gap: 8px; margin-top: 10px; }
+    .opt {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; transition: 0.15s;
+      min-width: 0; overflow-wrap: anywhere;
+    }
+    .opt:hover { border-color: var(--primary); }
+    .opt.selected { border-color: var(--primary); background: rgba(37,99,235,0.08); }
+    .opt.correct { border-color: var(--success); background: var(--success-bg); }
+    .opt.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .tf-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px;
+      max-width: 100%; min-width: 0;
+    }
+    .tf-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .tf-row.correct { border-color: var(--success); background: var(--success-bg); }
+    .tf-row.wrong { border-color: var(--danger); background: var(--danger-bg); }
+    .tf-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-btns button { min-width: 58px; padding: 6px 10px; font-size: 0.85rem; }
+
+    .sa-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .sa-box input {
+      flex: 1; min-width: 180px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .q-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+    .answer-reveal {
+      margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+      background: var(--bg); border-left: 4px solid var(--primary); font-size: 0.9rem;
+      display: none; overflow-wrap: anywhere;
+    }
+    .answer-reveal.show { display: block; }
+
+    .sidebar {
+      position: sticky; top: 72px; align-self: start;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; max-height: calc(100vh - 140px); overflow-y: auto;
+    }
+    .sidebar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sidebar-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+    .sidebar-tabs button { padding: 5px 4px; font-size: 0.78rem; }
+    .grid-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .num-btn {
+      padding: 6px 0; font-size: 0.82rem; text-align: center; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    }
+    .num-btn.done { background: rgba(37,99,235,0.15); border-color: var(--primary); }
+    .num-btn.correct { background: var(--success); color: #fff; border-color: var(--success); }
+    .num-btn.wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .num-btn.flagged { box-shadow: inset 0 0 0 2px var(--warn); }
+
+    /* Quick floating bottom navigation bar for switching sections without scrolling up */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    }
+    .bottom-nav button {
+      flex: 1; max-width: 180px; padding: 8px 6px; font-size: 0.84rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .bottom-nav .nav-fab { display: none; }
+
+    .close-sidebar { display: none; }
+    .result-banner {
+      background: var(--card); border: 2px solid var(--primary); border-radius: 12px;
+      padding: 14px; margin-bottom: 14px; display: none;
+    }
+    .result-banner.show { display: block; }
+    table.chem-table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.92rem;
+    }
+    table.chem-table th, table.chem-table td {
+      border: 1px solid var(--border); padding: 6px 8px; text-align: center;
+    }
+    table.chem-table th { background: var(--bg); }
+    sub, sup { font-size: 0.75em; line-height: 0; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+      .sidebar {
+        display: none; position: fixed; inset: 12px; z-index: 60;
+        max-height: calc(100vh - 24px); box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      }
+      .sidebar.open { display: block; }
+      .close-sidebar { display: inline-block; }
+      .bottom-nav .nav-fab { display: inline-flex; }
+      .tf-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .tf-btns {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .tf-btns button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🧪 Ôn Tập Hóa Học 12</div>
+    <div class="controls">
+      <button id="modePracticeBtn" class="active" onclick="setMode('practice')">Luyện tập</button>
+      <button id="modeExamBtn" onclick="setMode('exam')">Chế độ Thi</button>
+      <span id="timer" class="timer">50:00</span>
+      <button onclick="shuffleQuestions()">🔀 Đảo đề</button>
+      <button onclick="shuffleOptions()">🎲 Đảo đáp án</button>
+      <button id="revealAllBtn" onclick="toggleRevealAll()">👁 Hiện đáp án</button>
+      <button onclick="resetQuiz()">↺ Làm lại</button>
+      <button id="submitBtn" class="success" style="display:none" onclick="submitExam()">Nộp bài</button>
+      <button onclick="toggleTheme()" title="Sáng/Tối">🌓</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div id="resultBanner" class="result-banner"></div>
+      <div class="tabs">
+        <button id="tab-mcq" class="active" onclick="switchTab('mcq', true)">Phần I: Trắc nghiệm (80)</button>
+        <button id="tab-tf" onclick="switchTab('tf', true)">Phần II: Đúng / Sai (20)</button>
+        <button id="tab-sa" onclick="switchTab('sa', true)">Phần III: Trả lời ngắn (30)</button>
+      </div>
+      <div id="questionsContainer"></div>
+    </main>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <strong>Bảng quản lý câu hỏi</strong>
+        <button class="close-sidebar" onclick="toggleSidebar(false)">Đóng ✕</button>
+      </div>
+      <div class="sidebar-tabs">
+        <button id="stab-mcq" class="active" onclick="switchTab('mcq', true)">Phần I</button>
+        <button id="stab-tf" onclick="switchTab('tf', true)">Phần II</button>
+        <button id="stab-sa" onclick="switchTab('sa', true)">Phần III</button>
+      </div>
+      <div id="progressText" style="font-size:0.85rem;color:var(--muted);"></div>
+      <div id="gridNums" class="grid-nums"></div>
+      <div style="margin-top:12px;font-size:0.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;">
+        <span>🟦 Đã làm</span><span>🟩 Đúng</span><span>🟥 Sai</span><span>🟨 Đánh dấu</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Thanh chuyển phần cố định phía dưới giúp không phải lướt lên đầu trang -->
+  <nav class="bottom-nav" aria-label="Chuyển phần nhanh">
+    <button id="bnav-mcq" class="active" onclick="switchTab('mcq', true)">P.I MCQ</button>
+    <button id="bnav-tf" onclick="switchTab('tf', true)">P.II Đ/S</button>
+    <button id="bnav-sa" onclick="switchTab('sa', true)">P.III TLN</button>
+    <button class="nav-fab primary" onclick="toggleSidebar(true)">📋 Câu hỏi</button>
+  </nav>
+
+  <script>
+    const rawData = {
+      mcq: [
+        {id:1, q:"Ester được dùng làm chất tạo hương trong công nghiệp mĩ phẩm, thực phẩm. Ester thường có mùi đặc trưng là", o:["mùi tanh của cá.","mùi cồn.","mùi hoa, quả chín.","mùi tinh dầu sả, chanh."], a:2},
+        {id:2, q:"Chất nào sau đây không phải là chất béo?", o:["(CH<sub>3</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>.","(C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>.","(C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>.","(C<sub>15</sub>H<sub>31</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub>."], a:0},
+        {id:3, q:"Trong các dầu dưới đây, dầu nào không chứa ester của acid béo và glycerol?", o:["Dầu lạc (đậu phộng).","Dầu đậu nành.","Dầu dừa.","Dầu mỏ."], a:3},
+        {id:4, q:"Từ quả đào chín, người ta tách ra được chất A là một ester có công thức phân tử C<sub>3</sub>H<sub>6</sub>O<sub>2</sub> Khi thuỷ phân A trong dung dịch NaOH dư, thu được sodium formate và một alcohol. Công thức của A là", o:["CH<sub>3</sub>COOCH<sub>3</sub>.","CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>.","HCOOC<sub>2</sub>H<sub>5</sub>.","HCOOCH<sub>3</sub>."], a:2},
+        {id:5, q:"Số đồng phân ester ứng với công thức phân tử C<sub>4</sub>H<sub>8</sub>O<sub>2</sub> là", o:["2.","3.","5.","4."], a:3},
+        {id:6, q:"Chất nào sau đây là thành phần chính của xà phòng?", o:["CH<sub>3</sub>[CH<sub>2</sub>]<sub>11</sub>SO<sub>3</sub>Na.","CH<sub>3</sub>[CH<sub>2</sub>]<sub>11</sub>OSO<sub>3</sub>Na.","C<sub>17</sub>H<sub>35</sub>COONa.","C<sub>6</sub>H<sub>5</sub>COONa."], a:2},
+        {id:7, q:"Nguyên liệu nào sau đây dùng để điều chế chất giặt rửa tự nhiên?", o:["dầu thực vật.","alkane lấy từ dầu mỏ.","quả bồ hòn.","mỡ động vật."], a:2},
+        {id:8, q:"Xà phòng và chất giặt rửa có đặc điểm chung nào sau đây?", o:["Không tan trong nước.","Là muối sodium hoặc potassium của acid béo.","Là muối sulfonate hoặc sulfate của acid béo.","Thường có cấu tạo gồm hai phần là phần không phân cực (kị nước) và phần phân cực (ưa nước)."], a:3},
+        {id:9, q:"Carbohydrate là hợp chất hữu cơ", o:["chứa đồng thời nhóm amino và nhóm carboxyl.","chứa đồng thời nhóm hydroxy và nhóm carboxyl.","tạp chức, thường công thức chung là C<sub>n</sub>(H<sub>2</sub>O)<sub>m</sub>.","đa chức, chứa nhiều nhóm hydroxy liên tiếp."], a:2},
+        {id:10, q:"Chất nào sau đây thuộc loại polysaccharide?", o:["Saccharose.","Cellulose.","Fructose.","Glucose."], a:1},
+        {id:11, q:"Dung dịch Glucose không có tính chất hóa học nào sau đây?", o:["Phản ứng với Cu(OH)<sub>2</sub>","Phản ứng với thuốc thử Tollens","Phản ứng với nước Bromine","Phản ứng thủy phân."], a:3},
+        {id:12, q:"Glucose quan trọng đối với cơ thể sống vì nó", o:["là nguồn cung cấp nước và carbon dioxide","cung cấp năng lượng cho quá trình sinh hóa tế bào","xúc tác cho các quá trình sinh hóa","làm giảm quá trình oxi hóa của gốc tự do"], a:1},
+        {id:13, q:"Saccharose được cấu tạo từ", o:["hai đơn vị glucose qua liên kết &alpha;-1,4-glycoside.","một đơn vị glucose và một đơn vị fructose qua liên kết &alpha;-1,2-glycoside.","hai đơn vị fructose qua liên kết &beta;-1,4-glycoside.","một đơn vị glucose và một đơn vị galactose qua liên kết &alpha;-1,4-glycoside."], a:1},
+        {id:14, q:"Trong dung dịch, saccharose phản ứng với Cu(OH)<sub>2</sub> cho dung dịch màu", o:["vàng.","xanh lam.","tím.","nâu đỏ."], a:1},
+        {id:15, q:"Phát biểu nào sau đây đúng?", o:["Maltose không có nhóm -OH hemiacetal.","Một phân tử saccharose gồm hai đơn vị &alpha; – glucose.","Hai đơn vị &alpha; – glucose trong maltose liên kết với nhau bằng liên kết &alpha; – 1, 2 – glycoside.","Saccharose và maltose có cùng công thức phân tử."], a:3},
+        {id:16, q:"Phát biểu nào sau đây đúng ?", o:["Phân tử cellulose được cấu tạo từ các đơn vị fructose.","Fructose không có phản ứng tráng bạc.","Amylopectin có cấu trúc mạch phân nhánh.","Saccharose không tham gia phản ứng thủy phân."], a:2},
+        {id:17, q:"Amine nào sau đây là amine bậc hai?", o:["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>NH<sub>2</sub>.","CH<sub>3</sub>CH(NH<sub>2</sub>)CH<sub>3</sub>.","CH<sub>3</sub>NHCH<sub>2</sub>CH<sub>3</sub>.","(CH<sub>3</sub>)<sub>3</sub>N."], a:2},
+        {id:18, q:"Tên thay thế của amine CH<sub>3</sub>-NH-CH<sub>2</sub>-CH<sub>2</sub>-CH<sub>3</sub> là", o:["methylpropylamine.","N-methylpropan-1-amine.","N-methylpropan-3-amine.","N-propylmethanamine."], a:1},
+        {id:19, q:"Thêm methylamine đến dư vào dung dịch FeCl<sub>3</sub> thì thu được", o:["kết tủa màu nâu đỏ.","dung dịch màu vàng nâu.","kết tủa màu vàng nâu.","dung dịch màu nâu đỏ."], a:0},
+        {id:20, q:"Ethylamine tác dụng được với chất nào sau đây trong dung dịch?", o:["K<sub>2</sub>SO<sub>4</sub>.","NaOH.","HCl.","KCl."], a:2},
+        {id:21, q:"Nhỏ vài giọt nước bromine vào ống nghiệm chứa aniline, hiện tượng quan sát được là", o:["xuất hiện màu xanh.","xuất hiện màu tím.","có kết tủa màu trắng.","có bọt khí thoát ra."], a:2},
+        {id:22, q:"Phát biểu nào sau đây đúng?", o:["Tất cả các amine đều làm quỳ tím ẩm chuyển màu xanh.","Ở nhiệt độ thường, tất cả các amine đều tan nhiều trong nước.","Để rửa sạch ống nghiệm có dính aniline, có thể dùng dung dịch HCl.","Các amine đều không độc, được sử dụng trong chế biến thực phẩm."], a:2},
+        {id:23, q:"Dung dịch amine nào dưới đây không làm quỳ tím đổi sang màu xanh?", o:["Aniline.","Ethylamine.","Methylamine.","Dimethylamine."], a:0},
+        {id:24, q:"Phát biểu nào sau đây sai khi nói về enzyme?", o:["Phần lớn enzyme là những protein xúc tác cho các phản ứng hóa học và sinh hóa.","Enzyme có tính chọn lọc cao, mỗi enzyme chỉ xúc tác cho một hoặc một số phản ứng nhất định.","Tốc độ phản ứng có xúc tác enzyme thường nhanh hơn nhiều lần so với với xúc tác hóa học.","Tốc độ phản ứng có xúc tác enzyme thường chậm hơn nhiều lần so với với xúc tác hóa học."], a:3},
+        {id:25, q:"Amino acid là hợp chất hữu cơ trong phân tử", o:["chứa nhóm carboxyl và nhóm amino.","chỉ chứa nhóm amino.","chỉ chứa nhóm carboxyl.","chỉ chứa nitrogen hoặc carbon."], a:0},
+        {id:26, q:"Có bao nhiêu amino acid cần thiết phải cung cấp cho cơ thể thông qua thực phẩm, dinh dưỡng", o:["9.","20.","11.","18."], a:0},
+        {id:27, q:"Số nhóm carboxyl (COOH) trong phân tử alanine là", o:["3.","4.","2.","1."], a:3},
+        {id:28, q:"Trong các tên gọi dưới đây, tên nào không phù hợp với hợp chất CH<sub>3</sub>CH(NH<sub>2</sub>)COOH?", o:["2-aminopropanoic acid.","&alpha;-aminopropionic acid.","Aniline.","Alanine."], a:2},
+        {id:29, q:"H<sub>2</sub>N-CH<sub>2</sub>-COOH tồn tại chính ở dạng", o:["phân tử trung hoà.","ion lưỡng cực.","cation.","anion."], a:1},
+        {id:30, q:"Quá trình di chuyển của các amino acid trong điện trường được gọi là", o:["sự điện di.","sự điện li.","sự điện phân.","sự điện giải."], a:0},
+        {id:31, q:"Phản ứng nào sau đây được sử dụng để nhận biết peptide?", o:["Phản ứng màu với iodine.","Phản ứng màu biuret.","Phản ứng với thuốc thử Tollens.","Phản ứng với thuốc thử Fehling."], a:1},
+        {id:32, q:"Nhóm peptide có cấu tạo là:", o:["-CO-O-.","-CO-NH-.","-CO-NH<sub>2</sub>.","-CO-."], a:1},
+        {id:33, q:"Chất cơ sở để hình thành nên các phân tử protein đơn giản là", o:["&alpha;-amino acid.","acid béo.","các loại đường.","tinh bột."], a:0},
+        {id:34, q:"Sự kết tủa protein bằng nhiệt độ được gọi là", o:["sự trùng ngưng protein.","sự ngưng tụ protein.","sự phân hủy protein.","sự đông tụ protein."], a:3},
+        {id:35, q:"Khi nhỏ acid HNO<sub>3</sub> đậm đặc vào dd lòng trắng trứng đun nóng hỗn hợp thấy xuất hiện: ..(1).., cho copper(II) hydroxide vào dung dịch lòng trắng trứng thấy màu ..(2).. xuất hiện", o:["(1) kết tủa màu vàng, (2) xanh.","(1) kết tủa màu xanh, (2) gold.","(1) kết tủa màu trắng, (2) tím.","(1) kết tủa màu vàng, (2) tím."], a:3},
+        {id:36, q:"Phát biểu nào sau đây sai khi nói về enzyme?", o:["Phần lớn enzyme là những protein xúc tác cho các phản ứng hóa học và sinh hóa.","Enzyme có tính chọn lọc cao, mỗi enzyme chỉ xúc tác cho một hoặc một số phản ứng nhất định.","Tốc độ phản ứng có xúc tác enzyme thường nhanh hơn nhiều lần so với với xúc tác hóa học.","Tốc độ phản ứng có xúc tác enzyme thường chậm hơn nhiều lần so với với xúc tác hóa học."], a:3},
+        {id:37, q:"Trong cơ thể, enzyme có chức năng nào sau đây?", o:["Cấu trúc tế bào.","Chất điện giải.","Chất dự trữ năng lượng.","Xúc tác sinh học."], a:3},
+        {id:38, q:"Protein nào sau đây có trong lòng trắng trứng?", o:["Fibroin.","Albumin.","Fibroin.","Hemoglobin."], a:1},
+        {id:39, q:"Đốt cháy hoàn toàn chất hữu cơ nào sau đây thu được sản phẩm có chứa N<sub>2</sub>?", o:["Chất béo.","Tinh bột.","Cellulose.","Protein."], a:3},
+        {id:40, q:"Thuốc thử nào dưới đây dùng để phân biệt các dung dịch: ethylene glycol, albumin, glucose?", o:["Cu(OH)<sub>2</sub>/OH<sup>-</sup>.","Dung dịch I<sub>2</sub>.","HNO<sub>3</sub>.","AgNO<sub>3</sub>/NH<sub>3</sub>."], a:0},
+        {id:41, q:"Phát biểu nào sau đây là sai?", o:["Protein bị thủy phân nhờ xúc tác acid.","Protein được tạo nên từ chuỗi các peptide kết hợp lại với nhau.","Amino acid có tính chất lưỡng tính.","Dipeptide có phản ứng màu biuret."], a:3},
+        {id:42, q:"Phát biểu nào sau đây là sai?", o:["Vắt chanh vào một cốc sữa, ta thấy hiện tượng đông tụ protein xuất hiện.","Phân tử protein được cấu tạo từ một hay nhiều chuỗi polypeptide.","Khi cho Cu(OH)<sub>2</sub>/OH<sup>-</sup> vào dung dịch lòng trắng trứng, ta thấy có phức chất màu tím.","Protein rất ít tan trong nước lạnh nhưng lại dễ tan trong nước nóng."], a:3},
+        {id:43, q:"Tính chất hóa học của methylamine và alanine đều có:", o:["phản ứng màu với nynhydrin.","phản ứng thủy phân.","phản ứng với dung dịch HCl.","phản ứng với dung dịch NaOH."], a:2},
+        {id:44, q:"Tính chất vật lí chung của polymer là:", o:["chất lỏng, không màu, không tan trong nước.","chất lỏng, không màu, tan tốt trong nước.","chất rắn, không bay hơi, dễ tan trong nước.","Hầu hết là chất rắn, không bay hơi, không tan trong nước."], a:3},
+        {id:45, q:"Polyethylene là sản phẩm của phản ứng trùng hợp của chất nào sau đây?", o:["CH<sub>2</sub>=CH-Cl.","CH<sub>2</sub>=CH<sub>2</sub>.","CH<sub>2</sub>=CH-C<sub>6</sub>H<sub>5</sub>.","CH<sub>2</sub>=CH-CH<sub>3</sub>."], a:1},
+        {id:46, q:"Polymer nào dưới đây có chứa nguyên tố chlorine?", o:["PE.","PP.","PVC.","PS."], a:2},
+        {id:47, q:"Polymer nào sau đây thuộc loại polymer tổng hợp?", o:["Tinh bột.","Tơ tằm.","Polyethylene.","Cao su thiên nhiên."], a:2},
+        {id:48, q:"Quá trình lưu hóa cao su thuộc loại phản ứng:", o:["cắt mạch polymer.","tăng mạch polymer.","giữ nguyên mạch polymer.","phân hủy polymer."], a:1},
+        {id:49, q:"Polymer nào sau đây trong thành phần hóa học chỉ có hai nguyên tố carbon và hydrogen?", o:["Poly(methyl methacrylate).","Poly(vinyl chloride).","Poly(phenol formaldehyde).","Polystyrene."], a:3},
+        {id:50, q:"Loại polymer nào sau đây được điều chế bằng phản ứng trùng ngưng?", o:["PVC.","Cao su buna.","PET.","Teflon."], a:2},
+        {id:51, q:"Quá trình cộng hợp liên tiếp nhiều phân tử nhỏ giống nhau hoặc tương tự nhau (monomer) tạo thành phân tử lớn (polymer) được gọi là phản ứng:", o:["thủy phân.","trùng hợp.","trùng ngưng.","xà phòng hóa."], a:1},
+        {id:52, q:"Quá trình kết hợp nhiều phân tử nhỏ (monomer) thành phân tử lớn (polymer), đồng thời giải phóng những phân tử nhỏ khác (thường là H<sub>2</sub>O) được gọi là phản ứng:", o:["trùng hợp.","thế.","tách.","trùng ngưng."], a:3},
+        {id:53, q:"Phát biểu nào sau đây là bản chất của sự lưu hóa cao su?", o:["Làm cao su dễ ăn khuôn.","Giảm giá thành cao su.","Tạo cầu nối disulfide giữa các mạch phân tử cao su làm cho chúng tạo mạng không gian.","Tạo loại cao su nhẹ hơn."], a:2},
+        {id:54, q:"Nylon-6,6 thuộc loại tơ nào sau đây?", o:["Tơ polyester.","Tơ bán tổng hợp.","Tơ thiên nhiên.","Tơ tổng hợp."], a:3},
+        {id:55, q:"Tơ nào sau đây thuộc loại tơ bán tổng hợp?", o:["Tơ nylon-6,6.","Tơ cellulose acetate.","Tơ capron.","Tơ tằm."], a:1},
+        {id:56, q:"LDPE là một chất dẻo dễ tạo màng, có tính dai bền nên được sử dụng làm túi nylon, màng bọc, bao gói thực phẩm. Trên các bao bì làm từ LDPE thường được in kí hiệu như hình bên dưới. LDPE được tổng hợp từ monomer nào sau đây?", img:"images/ldpe.png", o:["CH<sub>2</sub>=CH<sub>2</sub>.","CH<sub>2</sub>=CHCH<sub>3</sub>.","CH<sub>2</sub>=CHC<sub>6</sub>H<sub>5</sub>.","CH<sub>2</sub>=CHCl."], a:0},
+        {id:57, q:"Tơ nylon-6,6 có tính dai, mềm, óng mượt, ít thấm nước, giặt mau khô, được dùng để dệt vải may mặc, dệt bít tất, đan lưới, bện dây cáp, dây dù. Polymer tạo thành tơ nylon-6,6 có tên là :", o:["Polyacrylonitrile.","Poly(ethylene-terephthalate).","poly(hexamethylene adipamide).","Cellulose triacetate."], a:2},
+        {id:58, q:"Trùng hợp styrene thu được polymer có kí hiệu viết tắt là:", o:["PE.","PP.","PVC.","PS."], a:3},
+        {id:59, q:"Loại polymer nào sau đây dễ bị thủy phân trong môi trường kiềm?", o:["PE.","Cao su buna.","PS.","Nylon-6,6."], a:3},
+        {id:60, q:"Tính chất đặc trưng của cao su là:", o:["tính đàn hồi.","tính dẻo.","dễ kéo thành sợi mảnh.","dễ tan trong nước."], a:0},
+        {id:61, q:"Trùng hợp chất nào sau đây thu được polyacrylonitrile dùng để sản xuất tơ nitron?", o:["CH<sub>2</sub>=CH-Cl.","CH<sub>2</sub>=CH-CN.","CH<sub>2</sub>=CH<sub>2</sub>.","CH<sub>2</sub>=CH-CH<sub>3</sub>."], a:1},
+        {id:62, q:"Trùng hợp chất nào sau đây thu được cao su buna?", o:["CH<sub>2</sub>=CH-CH=CH<sub>2</sub>.","CH<sub>2</sub>=CCl-CH=CH<sub>2</sub>","CH<sub>2</sub>=C(CH<sub>3</sub>)-CH=CH<sub>2</sub>.","CH<sub>2</sub>=C(CH<sub>3</sub>)-CCl=CH<sub>2</sub>."], a:0},
+        {id:63, q:"Cho các chất sau: CH<sub>2</sub>=CHCl; CH<sub>2</sub>=CHCH<sub>3</sub>; CH<sub>2</sub>=CH-CH=CH<sub>2</sub>; H<sub>2</sub>N[CH<sub>2</sub>]<sub>5</sub>COOH. Số chất có khả năng tham gia phản ứng trùng hợp là:", o:["3.","1.","4.","2."], a:0},
+        {id:64, q:"Trên hộp xốp cách nhiệt, hộp đựng thức ăn mang về, cốc, chén, đĩa dùng một lần, ... thường được in kí hiệu như hình bên dưới. Polymer dùng làm các đồ dùng đó được tổng hợp từ monomer nào sau đây?", img:"images/ps.png", o:["CH<sub>2</sub>=CH<sub>2</sub>","CH<sub>2</sub>=CHCH<sub>3</sub>.","CH<sub>2</sub>=CHC<sub>6</sub>H<sub>5</sub>.","CH<sub>2</sub>=CHCl."], a:2},
+        {id:65, q:"Polymer nào sau đây không thuộc loại chất dẻo?", o:["Poly(methyl methacrylate).","Poly(vinyl chloride).","Polystyrene.","Polybuta-1,3-diene."], a:3},
+        {id:66, q:"Loại polymer thiên nhiên nào có thành phần chính là cellulose?", o:["Bông.","Tơ tằm.","Len.","Cao su thiên nhiên."], a:0},
+        {id:67, q:"Vật liệu composite là loại vật liệu được tổ hợp từ hai hay nhiều vật liệu khác nhau tạo nên vật liệu mới có các tính chất vượt trội so với các vật liệu ban đầu. Vật liệu composite thường bao gồm hai thành phần chính là", o:["Vật liệu nền và phụ gia.","Vật liệu cốt và lớp sơn.","Vật liệu nền và vật liệu cốt.","Vật liệu cốt và chất độn."], a:2},
+        {id:68, q:"Trồng dâu, nuôi tằm là một nghề vất vả đã được dân gian đúc kết trong câu: “Nuôi lợn ăn cơm nằm, nuôi tằm ăn cơm đứng”. Con tằm sau khi nhả tơ tạo thành kén tằm được sử dụng để dệt thành những tấm tơ lụa có giá trị kinh tế cao, đẹp và mềm mại. Tơ tằm thuộc loại tơ nào?", img:"images/ken_tam.png", o:["Tơ tổng hợp.","Tơ bán tổng hợp (tơ nhân tạo).","Tơ thiên nhiên.","Tơ hóa học."], a:2},
+        {id:69, q:"Polymer X là chất rắn trong suốt, có khả năng cho ánh sáng truyền qua tốt nên được dùng để chế tạo thủy tinh hữu cơ. Tên gọi của X là:", o:["poly(methyl methacrylate).","poly(phenol-formaldehyde).","polyethylene.","poly(vinyl chloride)."], a:0},
+        {id:70, q:"Cao su buna-S (hay còn gọi là cao su SBR) là loại cao su tổng hợp được sử dụng rất phổ biến, ước tính 50% lốp xe được làm từ SBR. Thực hiện phản ứng trùng hợp các chất nào dưới đây thu được sản phẩm là cao su buna-S?", o:["CH<sub>2</sub>=CHCH=CH<sub>2</sub> và C<sub>6</sub>H<sub>5</sub>CH=CH<sub>2</sub>.","CH<sub>2</sub>=CHCH=CH<sub>2</sub> và sulfur.","CH<sub>2</sub>=CHCH=CH<sub>2</sub> và CH<sub>2</sub>=CHCl","CH<sub>2</sub>=CHCH=CH<sub>2</sub> và CH<sub>2</sub>=CHCN"], a:0},
+        {id:71, q:"Dãy các ion xếp theo chiều giảm dần tính oxi hóa là", o:["Ag<sup>+</sup>, Cu<sup>2+</sup>, Fe<sup>3+</sup>, Fe<sup>2+</sup>.","Fe<sup>3+</sup>, Cu<sup>2+</sup>, Ag<sup>+</sup>, Fe<sup>2+</sup>.","Ag<sup>+</sup>, Fe<sup>3+</sup>, Cu<sup>2+</sup>, Fe<sup>2+</sup>.","Fe<sup>3+</sup>, Ag<sup>+</sup>, Cu<sup>2+</sup>, Fe<sup>2+</sup>."], a:2},
+        {id:72, q:"Cho phản ứng hóa học. Fe + CuSO<sub>4</sub> → FeSO<sub>4</sub> + Cu. Trong phản ứng trên xảy ra", o:["sự khử Fe<sup>2+</sup> và sự oxi hóa Cu.","sự khử Fe<sup>2+</sup> và sự khử Cu<sup>2+</sup>.","sự oxi hóa Fe và sự oxi hóa Cu.","sự oxi hóa Fe và sự khử Cu<sup>2+</sup>."], a:3},
+        {id:73, q:"Trong pin điện hóa Cu-Ag, tại điện cực đồng xảy ra quá trình:", o:["Oxi hóa H<sub>2</sub>O.","Khử Cu<sup>2+</sup>.","Khử H<sub>2</sub>O.","Oxi hóa Cu."], a:3},
+        {id:74, q:"Một pin điện hoá có điện cực Zn nhúng trong dung dịch ZnSO<sub>4</sub> và điện cực Cu nhúng trong dung dịch CuSO<sub>4</sub>. Ta thấy", o:["điện cực Cu xảy ra quá trình khử.","điện cực Zn tăng còn khối lượng điện cực Cu giảm.","điện cực Cu xảy ra sự oxi hoá.","điện cực Zn xảy ra sự khử."], a:0},
+        {id:75, q:"Trong cầu muối của pin điện hóa Zn-Cu có sự di chuyển của:", o:["các ion.","các electron.","các nguyên tử Zn.","các nguyên tử Cu."], a:0},
+        {id:76, q:"Phản ứng nào dưới đây không xảy ra.", o:["Ni + Fe<sup>2+</sup> → Ni<sup>2+</sup> + Fe.","Mg + Cu<sup>2+</sup> → Mg<sup>2+</sup> + Cu.","Pb + 2Ag<sup>+</sup> → Pb<sup>2+</sup> + 2Ag.","Fe + Pb<sup>2+</sup> → Fe<sup>2+</sup> + Pb."], a:0},
+        {id:77, q:"Cho 4 kim loại Al, Fe, Mg, Cu và 4 dung dịch ZnSO<sub>4</sub>, AgNO<sub>3</sub>, CuCl<sub>2</sub>, Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>. Kim loại khử được cả 4 dung dịch muối đã cho là:", o:["Fe.","Mg.","Al.","Cu."], a:1},
+        {id:78, q:"Phản ứng giữa hai chất nào sau đây có thể xảy ra trong dung dịch?", o:["Fe + ZnCl<sub>2</sub>.","Mg + NaCl.","Fe + Cu(NO<sub>3</sub>)<sub>2</sub>.","Al + MgSO<sub>4</sub>."], a:2},
+        {id:79, q:"Cho một pin điện hóa được tạo bởi các cặp oxi hóa khử Fe<sup>2+</sup>/Fe; Ag<sup>+</sup>/Ag ở điều kiện chuẩn. Quá trình xảy ra ở cực âm khi pin điện hoạt động là:", o:["Ag<sup>+</sup> + 1e → Ag.","Ag → Ag<sup>+</sup> + 1e.","Fe<sup>2+</sup> + 2e → Fe.","Fe → Fe<sup>2+</sup> + 2e."], a:3},
+        {id:80, q:"Một tấm vàng kim loại bị bám một lớp Fe ở bề mặt. Ta có thể rửa lớp Fe để loại tạp chất bằng dung dịch", o:["CuSO<sub>4</sub> dư.","FeSO<sub>4</sub> dư.","FeCl<sub>3</sub>.","ZnSO<sub>4</sub> dư."], a:2}
+      ],
+      tf: [
+        {id:1, q:"", items:[
+          {t:"Methylamine và ethylamine là những chất khí ở điều kiện thường.", a:true},
+          {t:"Aniline là chất lỏng ở điều kiện thường.", a:true},
+          {t:"Methylamine tan tốt trong nước, còn aniline ít tan.", a:true},
+          {t:"Trimethyl amine có mùi tanh đặc trưng của cá.", a:true}
+        ]},
+        {id:2, q:"Các phát biểu về tính chất hoá học của dung dịch aniline:", items:[
+          {t:"Dung dịch aniline làm quỳ tím chuyển sang màu xanh.", a:false},
+          {t:"Dung dịch aniline tạo kết tủa trắng khi thêm vào nước bromine.", a:true},
+          {t:"Aniline phản ứng với HCl tạo phenylammonium chloride.", a:true},
+          {t:"Aniline phản ứng với HNO<sub>2</sub> tạo muối phenyldiazonium.", a:true}
+        ]},
+        {id:3, q:"Các phát biểu về tính chất hoá học của dung dịch methylamine:", items:[
+          {t:"Phản ứng với HCl tạo thành CH<sub>3</sub>NH<sub>3</sub>Cl", a:true},
+          {t:"Hoà tan Cu(OH)<sub>2</sub> tạo thành [Cu(CH<sub>3</sub>NH<sub>2</sub>)<sub>4</sub>](OH)<sub>2</sub>.", a:true},
+          {t:"Phản ứng với FeCl<sub>3</sub> tạo thành kết tủa Fe(OH)<sub>3</sub>.", a:true},
+          {t:"Phản ứng với HNO<sub>2</sub> tạo thành CH<sub>3</sub>N<sub>2</sub><sup>+</sup>.", a:false}
+        ]},
+        {id:4, q:"", items:[
+          {t:"Trong dung dịch, H<sub>2</sub>N-CH<sub>2</sub>-COOH còn tồn tại ở dạng ion lưỡng cực H<sub>3</sub>N<sup>+</sup>-CH<sub>2</sub>-COO<sup>-</sup>.", a:true},
+          {t:"Amino acid là hợp chất hữu cơ tạp chức, phân tử chứa đồng thời nhóm -NH<sub>2</sub> và nhóm -COOH.", a:true},
+          {t:"Amino acid là những chất rắn, kết tinh, tan tốt trong nước và có vị ngọt.", a:true},
+          {t:"Hợp chất H<sub>2</sub>N-CH<sub>2</sub>-COOH<sub>3</sub>N-CH<sub>3</sub> là ester của glycine.", a:false}
+        ]},
+        {id:5, q:"Amino acid là hợp chất hữu cơ tạp chức, trong phân tử chứa đồng thời nhóm amino (-NH<sub>2</sub>) và nhóm carboxyl (-COOH).", items:[
+          {t:"Amino acid có thể có sẵn trong tự nhiên hoặc được tổng hợp qua quá trình hóa học.", a:true},
+          {t:"Trong phân tử, các amino acid đều chỉ có một nhóm NH<sub>2</sub> và một nhóm COOH.", a:false},
+          {t:"Các amino acid thiên nhiên hầu hết là các &beta;-amino acid.", a:false},
+          {t:"Hợp chất HOOCCH<sub>2</sub>CH<sub>2</sub>CH(NH<sub>2</sub>)COOH là &alpha;-amino acid.", a:true}
+        ]},
+        {id:6, q:"", items:[
+          {t:"Dung dịch glutamic acid làm quỳ tím chuyển màu hồng.", a:true},
+          {t:"Amino acid là hợp chất hữu cơ tạp chức.", a:true},
+          {t:"Dung dịch glycine không làm đổi màu phenolphthalein.", a:true},
+          {t:"Aniline tác dụng với nước bromine tạo thành kết tủa màu vàng.", a:false}
+        ]},
+        {id:7, q:"Phát biểu về phản ứng màu biuret.", items:[
+          {t:"Các amino acid có thể cho phản ứng màu biuret với Cu(OH)<sub>2</sub>.", a:false},
+          {t:"Dung dịch của các polypeptide hoà tan Cu(OH)<sub>2</sub> cho dung dịch có màu tím.", a:true},
+          {t:"Các peptide (trừ dipeptide) cho phản ứng màu biuret với Cu(OH)<sub>2</sub>, HNO<sub>3</sub>.", a:false},
+          {t:"Phản ứng màu biuret dùng để nhận biết sự có mặt của tinh bột và protein.", a:false}
+        ]},
+        {id:8, q:"", items:[
+          {t:"Các protein hình sợi không tan trong nước cũng như các dung môi thông thường.", a:true},
+          {t:"Các protein dạng hình cầu có thể tan được trong nước tạo thành dung dịch keo.", a:true},
+          {t:"Các protein dạng hình sợi hoặc hình cầu đều không tan được trong nước.", a:false},
+          {t:"Albumin (có ở lòng trắng trứng) là protein dạng hình cầu nên tan được trong nước tạo dung dịch keo.", a:true}
+        ]},
+        {id:9, q:"", items:[
+          {t:"Protein không thể đóng vai trò như một xúc tác trong các phản ứng hóa học.", a:false},
+          {t:"Peptide và protein có cùng cấu tạo hóa học cơ bản.", a:true},
+          {t:"Tất cả peptide đều có khả năng tạo phức màu tím trong phản ứng màu biuret.", a:false},
+          {t:"Mỗi enzyme chỉ xúc tác cho một phản ứng hoặc một số phản ứng nhất định.", a:true}
+        ]},
+        {id:10, q:"Glutamic acid được sử dụng bởi hầu hết các sinh vật sống trong quá trình sinh tổng hợp ra protein, được xác định trong DNA bằng mã di truyền GAA hay GAG. Nó không phải là hoạt chất thiết yếu trong cơ thể người, có nghĩa là cơ thể có thể tự tổng hợp nó. Glutamic acid có công thức cấu tạo như sau:", img:"images/glutamic_acid.png", items:[
+          {t:"Glutamic acid có %O = 45,3%", a:false},
+          {t:"Glutamic acid là một hợp chất hữu cơ đa chức.", a:false},
+          {t:"Glutmic acid có công thức phân tử là C<sub>5</sub>H<sub>9</sub>O<sub>4</sub>N", a:true},
+          {t:"Một trong những ứng dụng của glutamic acid là được dùng để làm bột ngọt (mì chính).", a:false}
+        ]},
+        {id:11, q:"Valine là một amino acid, valine tham gia vào nhiều chức năng của cơ thể, thúc đẩy quá trình phát triển cơ và phục hồi mô. Thiếu valine sẽ ảnh hưởng đến sự phát triển của cơ thể, gây trở ngại về thần kinh, thiếu máu.", img:"images/valine.png", items:[
+          {t:"Valine là một hợp chất hữu cơ tạp chức.", a:true},
+          {t:"Valine vừa tác dụng được với HCl vừa tác dụng được với KOH", a:true},
+          {t:"Valine có phân tử khối là 113.", a:false},
+          {t:"Tên thay thế của valine: &alpha;-aminoisovaleric acid.", a:false}
+        ]},
+        {id:12, q:"Monomer là các phân tử nhỏ có khả năng kết hợp với nhau tạo nên polymer.", items:[
+          {t:"Polymer là những chất có khối lượng phân tử nhỏ.", a:false},
+          {t:"Hầu hết polymer là những chất rắn, không bay hơi và không tan trong nước.", a:true},
+          {t:"Polymer là những chất có khối lượng phân tử rất lớn do nhiều mắt xích liên kết với nhau tạo nên.", a:true}
+        ]},
+        {id:13, q:"Polymer X có thể chịu được nhiệt độ lên tới 160<sup>0</sup>C nên được dùng làm ống dẫn nước nóng, hộp đựng thực phẩm có thể sử dụng trong lò vi sóng, Các vật dụng làm từ X thường được in kí hiệu như hình bên.", img:"images/pp.png", items:[
+          {t:"X được tổng hợp từ phản ứng trùng hợp pent-1-ene.", a:false},
+          {t:"Hộp nhựa làm từ X có thể đựng nước sôi mà không bị biến dạng.", a:true},
+          {t:"X thuộc loại polymer nhiệt dẻo.", a:true},
+          {t:"Nhựa làm từ X thuộc loại nhựa có thể tái chế.", a:true}
+        ]},
+        {id:14, q:"Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Chất dẻo dễ bị biến dạng ở nhiệt độ cao.", a:true},
+          {t:"Tơ polyamide thuộc loại tơ bán tổng hợp.", a:false},
+          {t:"Cao su là những vật liệu polymer bị biến dạng dưới tác dụng của lực bên ngoài và vẫn giữ nguyên biến dạng đó khi thôi tác dụng.", a:false},
+          {t:"Vật liệu composite thường gồm hai thành phần chính là vật liệu cốt và vật liệu nền.", a:true}
+        ]},
+        {id:15, q:"Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Các polymer nhiệt dẻo đều có thể tái chế do chúng bị nóng chảy ở nhiệt độ cao.", a:true},
+          {t:"Các polymer có mạch không phân nhánh đều có thể dùng làm tơ.", a:false},
+          {t:"Cao su lưu hóa có cấu trúc mạng lưới không gian.", a:true},
+          {t:"Vật liệu nền đảm bảo cho composite có được các đặc tính cơ học cần thiết.", a:false}
+        ]},
+        {id:16, q:"Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Polypropylene là một polymer có cấu trúc mạch phân nhánh.", a:false},
+          {t:"Cao su sau khi lưu hóa có các tính chất lí, hóa nổi trội hơn cao su ban đầu.", a:true},
+          {t:"Tơ nylon-6,6 kém bền trong môi trường kiềm mạnh.", a:true},
+          {t:"Nhựa polymer thường được làm vật liệu nền trong composite.", a:true}
+        ]},
+        {id:17, q:"Trong một pin điện hoá xảy ra phản ứng oxi hoá - khử sau: Fe + Ni<sup>2+</sup> → Fe<sup>2+</sup> + Ni. Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Thanh Ni là cực dương và xảy ra quá trình khử.", a:true},
+          {t:"Các electron chuyển từ thanh Fe sang thanh Ni qua cầu muối.", a:false},
+          {t:"Tính oxi hoá của Ni<sup>2+</sup> lớn hơn của Fe<sup>2+</sup>.", a:true},
+          {t:"Nồng độ của Ni<sup>2+</sup> giảm thì sức điện động của pin cũng giảm.", a:true}
+        ]},
+        {id:18, q:"Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Fe khử được Cu<sup>2+</sup> trong dung dịch.", a:true},
+          {t:"Fe<sup>3+</sup> có tính oxi hóa mạnh hơn Cu<sup>2+</sup>.", a:true},
+          {t:"Fe<sup>2+</sup> oxi hóa được Cu.", a:false},
+          {t:"Tính oxi hóa của các ion tăng theo thứ tự: Fe<sup>2+</sup>, H<sup>+</sup>, Cu<sup>2+</sup>, Ag<sup>+</sup>.", a:true}
+        ]},
+        {id:19, q:"Cho 2 phản ứng sau .<br>(1) Cu + 2FeCl<sub>3</sub> → CuCl<sub>2</sub> + 2FeCl<sub>2</sub><br>(2) Fe + CuCl<sub>2</sub> → FeCl<sub>2</sub> + Cu<br>Hãy chọn đúng hoặc sai cho mỗi ý a, b, c, d ở các câu sau:", items:[
+          {t:"Tính oxi hoá của Cu<sup>2+</sup> &gt; Fe<sup>3+</sup> &gt; Fe<sup>2+</sup>.", a:false},
+          {t:"Tính oxi hoá của Fe<sup>3+</sup> &gt; Cu<sup>2+</sup> &gt; Fe<sup>2+</sup>.", a:true},
+          {t:"Tính khử của Cu &gt; Fe<sup>2+</sup> &gt; Fe.", a:false},
+          {t:"Tính khử của Fe<sup>2+</sup> &gt; Fe &gt; Cu.", a:false}
+        ]},
+        {id:20, q:"Cho thế điện cực một số cặp oxi hóa khử sau :<table class='chem-table'><tr><th>Cặp oxi hóa - khử</th><th>Mg<sup>2+</sup>/Mg</th><th>Fe<sup>2+</sup>/Fe</th><th>Cu<sup>2+</sup>/Cu</th></tr><tr><td><b>E<sup>&deg;</sup> (V)</b></td><td>-2,37</td><td>-0,44</td><td>0,34</td></tr></table>", items:[
+          {t:"Phản ứng oxi hóa khử có thể xảy ra theo chiều: Fe + Cu<sup>2+</sup> → Fe<sup>2+</sup> + Cu.", a:true},
+          {t:"Sức điện động chuẩn của pin galvani Fe-Cu bằng 0,78 V.", a:true},
+          {t:"Tính oxi hóa giảm dần: Mg<sup>2+</sup> &gt; Fe<sup>2+</sup> &gt; Cu<sup>2+</sup>.", a:false},
+          {t:"Tính khử giảm dần: Mg &gt; Fe &gt; Cu.", a:true}
+        ]}
+      ],
+      sa: [
+        {id:1, q:"Số đồng phân amine bậc 2 ứng với công thức phân tử C<sub>4</sub>H<sub>11</sub>N bằng bao nhiêu ?", a:"3"},
+        {id:2, q:"Sắp xếp các chất sau đây theo tính base giảm dần?<br>(1) C<sub>6</sub>H<sub>5</sub>NH<sub>2</sub> &nbsp;&nbsp; (2) C<sub>2</sub>H<sub>5</sub>NH<sub>2</sub> &nbsp;&nbsp; (3) NaOH &nbsp;&nbsp; (4) NH<sub>3</sub>", a:"3241"},
+        {id:3, q:"Số đồng phân amino acid có công thức phân tử C<sub>3</sub>H<sub>7</sub>O<sub>2</sub>N là bao nhiêu ?", a:"2"},
+        {id:4, q:"Cho các dung dịch sau: (1) glycine; (2) lysine và (3) glutamic acid. Tổng các dung dịch làm đổi màu quỳ tím là ?", a:"2"},
+        {id:5, q:"Cho một số protein sau: Keratin (có ở tóc, móng), collagen (có ở da, sụn), myosin (có ở cơ bắp), hemoglobin (có ở máu), albumin (có ở lòng trắng trứng), fibroin (có ở tơ nhện, tơ tằm). Số protein có dạng hình sợi là bao nhiêu ?", a:"3"},
+        {id:6, q:"Một tripeptide được tạo thành từ 3 gốc amino Acid khác nhau. Có tối đa bao nhiêu đồng phân cấu tạo?", a:"6"},
+        {id:7, q:"Thuỷ phân hoàn toàn 1 mol tetrapeptide X thu được 1 mol glycine, 1 mol alanine, 2 mol valine. Số công thức X có thể có ?", a:"12"},
+        {id:8, q:"Cho các protein sau: keratin (cỏ ở tóc, móng); collagen (có ở da, sụn); myosin (có ở cơ bắp); hemoglobin (có ở máu) và albumin (có ở lòng trắng trứng). Có bao nhiêu protein có thể tan được trong nước tạo dung dịch keo?", a:"2"},
+        {id:9, q:"Cho 5 hợp chất sau: methylamine, aniline, glycine, alanine và toluene. Tổng số nguyên tử nitrogen có trong các phân tử là bao nhiêu?", a:"4"},
+        {id:10, q:"Cho giá trị nhiệt độ nóng chảy (<sup>0</sup>C) của glycine, trilaurin, H<sub>2</sub>O, aniline, tristearin không theo thứ tự như sau: 0; -6,0; 46,5; 71,6; 262. Giá trị nào phù hợp với nhiệt độ nóng chảy của glycine", a:"262"},
+        {id:11, q:"Cho các amine sau: methylamine, dimethylamine, ethyldimethylamine, ethylamine, propylamine, aniline. Hãy cho biết có bao nhiêu amine ở trên là amine bậc 1?", a:"4"},
+        {id:12, q:"Cho biết có bao nhiêu amine bậc 2 có công thức phân tử C<sub>5</sub>H<sub>13</sub>N?", a:"6"},
+        {id:13, q:"Cho các polymer sau: polyethylene; poly(vinyl chloride); poly(methyl methacrylate), polystyrene, nylon-7; poly(ethylen-terephtalate); nylon-6,6; tơ nitron; có bao nhiêu polymer là sản phẩm của phản ứng trùng hợp?", a:"5"},
+        {id:14, q:"Cho các polymer sau: Polyethylene (PE); Polypropylene (PP); Poly(butadiene); Poly(methyl methacrylate) (PMM); Polystyrene (PS). Có bao nhiêu polymer thuộc loại chất dẻo?", a:"4"},
+        {id:15, q:"Cho các tơ sau: visco, capron, cellulose acetate, olon. Số tơ tổng hợp là bao nhiêu?", a:"2"},
+        {id:16, q:"Cho các polymer: (1) tơ tằm, (2) sợi bông, (3) sợi đay, (4) cellulose trinitrate, (5) tinh bột. Có bao nhiêu polymer thiên nhiên?", a:"3"},
+        {id:17, q:"Cho các polymer sau: cellulose, polybutadiene, tơ tằm, protein, polystyrene, tinh bột, poly(methyl metacrylate). Có bao nhiêu polymer thuộc loại polymer thiên nhiên?", a:"4"},
+        {id:18, q:"Cho các polymer sau: polypropylene, poly(vinyl chloride), polystyrene, poly(vinyl acetate), tinh bột. Khi đun với dung dịch NaOH, có bao nhiêu polymer có tham gia phản ứng và vẫn giữ nguyên mạch polymer?", a:"1"},
+        {id:19, q:"Cho Zn dư vào dung dịch AgNO<sub>3</sub>, Cu(NO<sub>3</sub>)<sub>2</sub>, Fe(NO<sub>3</sub>)<sub>3</sub>. Số phản ứng hoá học xảy ra là?", a:"3"},
+        {id:20, q:"Cho các kim loại: Au, Al, Cu, Ag, Zn. Có bao nhiêu kim loại tác dụng được với dung dịch H<sub>2</sub>SO<sub>4</sub> loãng?", a:"2"},
+        {id:21, q:"[BÀI TOÁN - Câu 1] Cho 27,9 g aniline tác dụng với dung dịch bromine, phản ứng xảy ra hoàn toàn tạo 49,5g kết tủa. Khối lượng bromine (g) trong dung dịch bromine ban đầu là ? ( N=14; C=12; H=1; Br=80). (Làm tròn kết quả đến hàng phần mười).", a:"72"},
+        {id:22, q:"[BÀI TOÁN - Câu 2] Amino acid X có dạng H<sub>2</sub>NRCOOH (R là gốc hydrocarbon?. Cho 0,1 mol X phản ứng hết với dung dịch HCl (dư) thu được dung dịch chứa 11,15 gam muối. Xác định phân tử khối của X ?", a:"75"},
+        {id:23, q:"[BÀI TOÁN - Câu 3] Peptide X được tạo từ các gốc Gly-Ala-Gly-Val. Cho 0,05 mol X phản ứng hoàn toàn với NaOH dư. Tính số mol NaOH đã dùng?", a:"0,2"},
+        {id:24, q:"[BÀI TOÁN - Câu 4] Cho 24,36 gam tripeptide mạch hở Gly-Ala-Gly tác dụng với lượng dung dịch HCl vừa đủ, sau phản ứng thu được dung dịch Y chứa m gam muối. Giá trị m ? (Kết quả làm tròn đến hàng phần mười)", a:"40,6"},
+        {id:25, q:"[BÀI TOÁN - Câu 5] Cho 23,6 gam amine X (no, đơn chức, mạch hở) tác dụng hết với dung dịch HCl dư, thu được 38,2 gam muối. Số nguyên tử H trong phân tử X là ?", a:"9"},
+        {id:26, q:"[BÀI TOÁN - Câu 6] Cần bao nhiêu tấn acrylonytrile để điều chế 2 tấn tơ nitron? Biết hiệu suất của phản ứng trùng hợp là 65%. (làm tròn kết quả đến hàng phần mười).", a:"3,1"},
+        {id:27, q:"[BÀI TOÁN - Câu 7] Poly(vinyl chloride) có phân tử khối là 35000. Hệ số trùng hợp n của polymer này là bao nhiêu? (làm tròn kết quả đến hàng đơn vị).", a:"560"},
+        {id:28, q:"[BÀI TOÁN - Câu 8] Chlorine hoá PVC thu được một polymer chứa 66,77% chlorine về khối lượng, trung bình 1 phân tử chlorine phản ứng với k mắt xích trong mạch PVC. Giá trị của k là bao nhiêu? (làm tròn kết quả đến hàng đơn vị).", a:"2"},
+        {id:29, q:"[BÀI TOÁN - Câu 9] Tính thế điện cực chuẩn của cặp oxi hóa - khử E<sup>0</sup><sub>Zn<sup>2+</sup>/Zn</sub>. Biết rằng E<sup>0</sup><sub>pin(Zn-Cu)</sub>=1,10V và E<sup>0</sup><sub>Cu<sup>2+</sup>/Cu</sub>=+0,34V. (kết quả làm tròn tới hàng phần mười).", a:"-0,8"},
+        {id:30, q:"[BÀI TOÁN - Câu 10] Có pin điện hóa được tạo thành từ những cặp oxi hóa - khử sau: Fe<sup>2+</sup>/Fe và Ag<sup>+</sup>/Ag. Hãy tính suất điện động của pin điện hóa Fe-Ag, biết rằng: E<sup>0</sup><sub>Ag<sup>+</sup>/Ag</sub>=+0,8V; E<sup>0</sup><sub>Fe<sup>2+</sup>/Fe</sub>=-0,44V. (kết quả làm tròn tới hàng phần trăm).", a:"1,24"}
+      ]
+    };
+
+    let data = JSON.parse(JSON.stringify(rawData));
+    let state = {
+      mode: 'practice',
+      tab: 'mcq',
+      revealAll: false,
+      submitted: false,
+      mcqAns: {},
+      tfAns: {},
+      saAns: {},
+      revealed: {},
+      flagged: {},
+      timerSec: 50 * 60,
+      timerId: null
+    };
+
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.submitted = false;
+      state.revealAll = false;
+      document.getElementById('modePracticeBtn').classList.toggle('active', mode === 'practice');
+      document.getElementById('modeExamBtn').classList.toggle('active', mode === 'exam');
+      document.getElementById('submitBtn').style.display = mode === 'exam' ? 'inline-block' : 'none';
+      document.getElementById('revealAllBtn').style.display = mode === 'practice' ? 'inline-block' : 'none';
+      document.getElementById('revealAllBtn').textContent = '👁 Hiện đáp án';
+      document.getElementById('resultBanner').classList.remove('show');
+      const timerEl = document.getElementById('timer');
+      if (state.timerId) clearInterval(state.timerId);
+      if (mode === 'exam') {
+        state.timerSec = 50 * 60;
+        timerEl.classList.add('show');
+        updateTimerUI();
+        state.timerId = setInterval(() => {
+          state.timerSec--;
+          updateTimerUI();
+          if (state.timerSec <= 0) submitExam();
+        }, 1000);
+      } else {
+        timerEl.classList.remove('show');
+      }
+      render();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+      const s = String(state.timerSec % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }
+
+    function switchTab(tab, scrollTop = false) {
+      state.tab = tab;
+      ['mcq','tf','sa'].forEach(t => {
+        document.getElementById('tab-'+t)?.classList.toggle('active', t === tab);
+        document.getElementById('stab-'+t)?.classList.toggle('active', t === tab);
+        document.getElementById('bnav-'+t)?.classList.toggle('active', t === tab);
+      });
+      render();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      toggleSidebar(false);
+    }
+
+    function shuffleQuestions() {
+      shuffleArr(data[state.tab]);
+      render();
+    }
+
+    function shuffleOptions() {
+      if (state.tab === 'mcq') {
+        data.mcq.forEach(q => {
+          const correctText = q.o[q.a];
+          q.o = shuffleArr([...q.o]);
+          q.a = q.o.indexOf(correctText);
+        });
+        state.mcqAns = {};
+      } else if (state.tab === 'tf') {
+        data.tf.forEach(q => {
+          q.items = shuffleArr([...q.items]);
+        });
+        state.tfAns = {};
+      }
+      render();
+    }
+
+    function toggleRevealAll() {
+      if (state.mode !== 'practice') return;
+      state.revealAll = !state.revealAll;
+      document.getElementById('revealAllBtn').textContent = state.revealAll ? '🙈 Ẩn đáp án' : '👁 Hiện đáp án';
+      render();
+    }
+
+    function toggleRevealOne(key) {
+      if (state.mode !== 'practice') return;
+      state.revealed[key] = !state.revealed[key];
+      render();
+    }
+
+    function toggleFlag(key) {
+      state.flagged[key] = !state.flagged[key];
+      renderSidebar();
+      render();
+    }
+
+    function selectMcq(qid, idx) {
+      if (state.mode === 'exam' && state.submitted) return;
+      state.mcqAns[qid] = idx;
+      render();
+    }
+
+    function selectTf(qid, iIdx, val) {
+      if (state.mode === 'exam' && state.submitted) return;
+      if (!state.tfAns[qid]) state.tfAns[qid] = {};
+      state.tfAns[qid][iIdx] = val;
+      render();
+    }
+
+    function checkSa(qid) {
+      const inp = document.getElementById(`sa-input-${qid}`);
+      if (!inp) return;
+      state.saAns[qid] = inp.value.trim();
+      render();
+    }
+
+    function normAns(s) {
+      return (s || '').toLowerCase().replace(',', '.').replace(/\s+/g, '');
+    }
+
+    function submitExam() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.submitted = true;
+      let mcqOk = 0;
+      data.mcq.forEach(q => { if (state.mcqAns[q.id] === q.a) mcqOk++; });
+      let tfOk = 0;
+      let tfTotal = 0;
+      data.tf.forEach(q => {
+        const ua = state.tfAns[q.id] || {};
+        q.items.forEach((it, idx) => { tfTotal++; if (ua[idx] === it.a) tfOk++; });
+      });
+      let saOk = 0;
+      data.sa.forEach(q => { if (normAns(state.saAns[q.id]) === normAns(q.a)) saOk++; });
+
+      const b = document.getElementById('resultBanner');
+      b.innerHTML = `<strong>Kết quả bài thi:</strong> Phần I: <b>${mcqOk}/${data.mcq.length}</b> câu đúng | Phần II: <b>${tfOk}/${tfTotal}</b> ý đúng | Phần III: <b>${saOk}/${data.sa.length}</b> câu đúng.`;
+      b.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function resetQuiz() {
+      if (!confirm('Bạn có muốn xóa toàn bộ lựa chọn và làm lại từ đầu không?')) return;
+      state.mcqAns = {};
+      state.tfAns = {};
+      state.saAns = {};
+      state.revealed = {};
+      state.flagged = {};
+      state.revealAll = false;
+      state.submitted = false;
+      document.getElementById('revealAllBtn').textContent = '👁 Hiện đáp án';
+      document.getElementById('resultBanner').classList.remove('show');
+      if (state.mode === 'exam') {
+        if (state.timerId) clearInterval(state.timerId);
+        state.timerSec = 50 * 60;
+        updateTimerUI();
+        state.timerId = setInterval(() => {
+          state.timerSec--;
+          updateTimerUI();
+          if (state.timerSec <= 0) submitExam();
+        }, 1000);
+      }
+      render();
+    }
+
+    function render() {
+      const cont = document.getElementById('questionsContainer');
+      const list = data[state.tab];
+      let html = '';
+
+      list.forEach((q, displayIdx) => {
+        const key = `${state.tab}-${q.id}`;
+        const isFlagged = !!state.flagged[key];
+        const isRev = state.mode === 'practice' && (state.revealAll || !!state.revealed[key]);
+
+        html += `<div class="q-card" id="card-${key}">`;
+        html += `<div class="q-header"><div class="q-title">Câu ${displayIdx + 1}: ${q.q}</div><span class="q-badge">Gốc #${q.id}</span></div>`;
+        if (q.img) html += `<img class="q-img" src="${q.img}" alt="Hình minh họa" />`;
+
+        if (state.tab === 'mcq') {
+          const picked = state.mcqAns[q.id];
+          const showResult = (state.mode === 'practice' && (picked !== undefined || isRev)) || (state.mode === 'exam' && state.submitted);
+          html += `<div class="options">`;
+          const letters = ['A','B','C','D'];
+          q.o.forEach((opt, i) => {
+            let cls = 'opt';
+            if (picked === i) cls += ' selected';
+            if (showResult) {
+              if (i === q.a) cls += ' correct';
+              else if (picked === i && i !== q.a) cls += ' wrong';
+            }
+            html += `<div class="${cls}" onclick="selectMcq(${q.id}, ${i})"><b>${letters[i]}.</b> <div>${opt}</div></div>`;
+          });
+          html += `</div>`;
+          if (state.mode === 'practice') {
+            html += `<div class="answer-reveal ${isRev ? 'show' : ''}">Đáp án đúng: <b>${letters[q.a]}</b></div>`;
+          }
+        } else if (state.tab === 'tf') {
+          const ua = state.tfAns[q.id] || {};
+          const doneAll = q.items.every((_, i) => ua[i] !== undefined);
+          const showResult = (state.mode === 'practice' && (doneAll || isRev)) || (state.mode === 'exam' && state.submitted);
+          const letters = ['a','b','c','d'];
+          q.items.forEach((it, i) => {
+            let rcls = 'tf-row';
+            if (showResult) rcls += (ua[i] === it.a ? ' correct' : ' wrong');
+            html += `<div class="${rcls}">
+              <div class="tf-text"><b>${letters[i]})</b> ${it.t}</div>
+              <div class="tf-btns">
+                <button class="${ua[i]===true?'active':''}" onclick="selectTf(${q.id},${i},true)">Đúng</button>
+                <button class="${ua[i]===false?'active':''}" onclick="selectTf(${q.id},${i},false)">Sai</button>
+              </div>
+            </div>`;
+          });
+          if (state.mode === 'practice') {
+            const ansStr = q.items.map((it, i) => `${letters[i]}) ${it.a ? 'Đúng' : 'Sai'}`).join(' | ');
+            html += `<div class="answer-reveal ${isRev ? 'show' : ''}">Đáp án: <b>${ansStr}</b></div>`;
+          }
+        } else {
+          const val = state.saAns[q.id] || '';
+          const hasAns = val !== '';
+          const showResult = (state.mode === 'practice' && (hasAns || isRev)) || (state.mode === 'exam' && state.submitted);
+          const ok = normAns(val) === normAns(q.a);
+          html += `<div class="sa-box">
+            <input id="sa-input-${q.id}" type="text" placeholder="Nhập đáp án..." value="${val}" onkeydown="if(event.key==='Enter') checkSa(${q.id})" />
+            <button class="primary" onclick="checkSa(${q.id})">Lưu / Kiểm tra</button>
+            ${showResult ? `<span style="font-weight:600;color:${ok?'var(--success)':'var(--danger)'}">${ok?'✓ Chính xác':'✗ Chưa đúng'}</span>` : ''}
+          </div>`;
+          if (state.mode === 'practice' || (state.mode === 'exam' && state.submitted)) {
+            html += `<div class="answer-reveal ${(isRev || showResult) ? 'show' : ''}">Đáp án đúng: <b>${q.a}</b></div>`;
+          }
+        }
+
+        html += `<div class="q-footer">
+          <button onclick="toggleFlag('${key}')">${isFlagged ? '🚩 Bỏ đánh dấu' : '🏳 Đánh dấu'}</button>
+          ${state.mode === 'practice' ? `<button onclick="toggleRevealOne('${key}')">${state.revealed[key] ? '🙈 Ẩn đáp án' : '👁 Hiện đáp án'}</button>` : '<span></span>'}
+        </div></div>`;
+      });
+
+      cont.innerHTML = html;
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const grid = document.getElementById('gridNums');
+      const list = data[state.tab];
+      let doneCount = 0;
+      let html = '';
+      list.forEach((q, idx) => {
+        const key = `${state.tab}-${q.id}`;
+        let cls = 'num-btn';
+        if (state.flagged[key]) cls += ' flagged';
+        if (state.tab === 'mcq') {
+          const p = state.mcqAns[q.id];
+          if (p !== undefined) {
+            doneCount++;
+            if (state.mode === 'practice' || state.submitted) cls += (p === q.a ? ' correct' : ' wrong');
+            else cls += ' done';
+          }
+        } else if (state.tab === 'tf') {
+          const ua = state.tfAns[q.id] || {};
+          const doneAll = q.items.every((_, i) => ua[i] !== undefined);
+          if (doneAll) {
+            doneCount++;
+            const allOk = q.items.every((it, i) => ua[i] === it.a);
+            if (state.mode === 'practice' || state.submitted) cls += (allOk ? ' correct' : ' wrong');
+            else cls += ' done';
+          }
+        } else {
+          const v = state.saAns[q.id];
+          if (v !== undefined && v !== '') {
+            doneCount++;
+            if (state.mode === 'practice' || state.submitted) cls += (normAns(v) === normAns(q.a) ? ' correct' : ' wrong');
+            else cls += ' done';
+          }
+        }
+        html += `<div class="${cls}" onclick="jumpTo('${key}')">${idx + 1}</div>`;
+      });
+      grid.innerHTML = html;
+      document.getElementById('progressText').textContent = `Đã làm: ${doneCount} / ${list.length} câu`;
+    }
+
+    function jumpTo(key) {
+      const el = document.getElementById('card-' + key);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toggleSidebar(false);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    }
+
+    render();
+  </script>
+</body>
+</html>
